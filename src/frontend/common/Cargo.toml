@@ -1,0 +1,13 @@
+# cargo-features = ["per-package-target"]
+
+[package]
+name = "wetype-frontend-common"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+# forced-target = "x86_64-unknown-linux-gnu"
+
+[build-dependencies]
+
+[dependencies]

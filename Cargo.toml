@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+
+members = [
+    "src/backend",
+    "src/common",
+    "src/frontend/common",
+    "xtask",
+]
+
+default-members = [
+    "src/common",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+libloading = "0.9.1"
+postcard = "1.2.0"
+serde = "1.0.230"
+serde_json = "1.0.157"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+sha2 = "0.11"

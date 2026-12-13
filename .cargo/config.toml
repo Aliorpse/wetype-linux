@@ -1,0 +1,15 @@
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+runner = "wine"
+
+[env]
+WETYPE_ENGINE_DIR = { value = "bin\\engine" }
+WINEDEBUG = { value = "-all" }
+EGL_LOG_LEVEL = { value = "fatal" }
+
+[alias]
+build-backend = "build -p wetype-backend --release --target x86_64-pc-windows-gnu"
+run-backend = "run -p wetype-backend --release --target x86_64-pc-windows-gnu"
+test-backend = "test -p wetype-backend --target x86_64-pc-windows-gnu"
+install-wetype = "run -p xtask -- install-wetype"
+update-wetype = "run -p xtask -- update-wetype"

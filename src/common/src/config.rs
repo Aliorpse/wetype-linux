@@ -1,0 +1,119 @@
+//! Session configuration types shared between frontends and `wetype-backend`.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DoublePinSolution {
+    Sogou,
+    Microsoft,
+    Xiaohe,
+    PinyinJiajia,
+    Ziranma,
+    Ziguang,
+    SmartAbc,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TraditionalMode {
+    #[default]
+    Simplified,
+    Traditional,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SmartCorrection {
+    pub shift_key: bool,
+    pub exchange: bool,
+    pub keyboard_neighbour: bool,
+    pub insert_at_middle: bool,
+    pub skip: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FuzzyPinyin {
+    pub nl: bool,
+    pub rl: bool,
+    pub hf: bool,
+    pub gk: bool,
+    pub an_ang: bool,
+    pub ian_iang: bool,
+    pub uan_uang: bool,
+    pub c_ch: bool,
+    pub s_sh: bool,
+    pub z_zh: bool,
+    pub hui_fei: bool,
+    pub en_eng: bool,
+    pub in_ing: bool,
+    pub on_ong: bool,
+    pub huang_wang: bool,
+    pub un_ong: bool,
+    pub un_iong: bool,
+    pub an_ai: bool,
+    pub eng_ong: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LocalEmojiConfig {
+    pub wechat_emoji: bool,
+    pub normal_emoji: bool,
+    pub kaomoji: bool,
+    pub emoji_plus: bool,
+    pub emoji_in_user_dict: bool,
+    pub ask_ai: bool,
+    pub symbol_emoji: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WubiSolution {
+    #[default]
+    Wubi86,
+    Wubi98,
+    NewCentury,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WubiConfig {
+    pub solution: WubiSolution,
+    /// Allow mixed pinyin input alongside Wubi codes.
+    pub enable_pinyin: bool,
+    /// Automatically commit when a 4-code input has a unique candidate.
+    pub emit_unique: bool,
+    /// Automatically commit the top 4-code candidate when a 5th code key is typed.
+    pub emit_next_rune: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PinyinConfig {
+    pub smart_correction: SmartCorrection,
+    pub fuzzy_pinyin: FuzzyPinyin,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DoublePinConfig {
+    pub solution: DoublePinSolution,
+    pub smart_correction: SmartCorrection,
+    pub fuzzy_pinyin: FuzzyPinyin,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum InputMethod {
+    Pinyin(PinyinConfig),
+    DoublePin(DoublePinConfig),
+    Wubi(WubiConfig),
+}
+
+impl Default for InputMethod {
+    fn default() -> Self {
+        Self::Pinyin(PinyinConfig::default())
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionConfig {
+    pub emoji: LocalEmojiConfig,
+    pub disable_user_dict: bool,
+    pub traditional: TraditionalMode,
+    pub calendar_en_alias: bool,
+    pub app_name: String,
+    pub input_method: InputMethod,
+}
