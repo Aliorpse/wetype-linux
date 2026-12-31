@@ -3,7 +3,7 @@ linker = "x86_64-w64-mingw32-gcc"
 runner = "wine"
 
 [env]
-WETYPE_ENGINE_DIR = { value = "bin\\engine" }
+WETYPE_ENGINE_DIR = { value = "bin/engine" }
 WINEDEBUG = { value = "-all" }
 EGL_LOG_LEVEL = { value = "fatal" }
 

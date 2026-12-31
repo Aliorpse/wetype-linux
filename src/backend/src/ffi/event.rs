@@ -76,7 +76,7 @@ pub(super) struct ListenerContext<'e> {
     pub(super) on_event: Box<dyn Fn(SessionEvent) + Send + Sync + 'e>,
 }
 
-/// Binary layout of `CandidateUpdatedEvent` (`type == 0`).
+/// Binary layout of `CandidateUpdatedEvent` (`EVENT_CANDIDATE_UPDATED`).
 #[repr(C)]
 struct RawCandidateUpdatedEvent {
     iterator: *mut c_void,
@@ -87,7 +87,7 @@ struct RawCandidateUpdatedEvent {
     _pad1: u32,
 }
 
-/// Binary layout of `EmitInputEvent` (`type == 2`).
+/// Binary layout of `EmitInputEvent` (`EVENT_EMIT_INPUT`).
 #[repr(C)]
 struct RawEmitInputEvent {
     text: *const c_char,
@@ -98,7 +98,7 @@ struct RawEmitInputEvent {
     _flags: u32,
 }
 
-/// Binary layout of `_wxime_candidate` (`0x70` bytes).
+/// Binary layout of `_wxime_candidate`.
 #[repr(C)]
 struct RawCandidate {
     text: *const c_char,
@@ -113,8 +113,8 @@ struct RawCandidate {
     _reserved2: [u8; 8],
 }
 
-/// 512-byte 16-byte-aligned output buffer for `wxime_candidate_next`, giving
-/// typed access to the verified `0x70`-byte prefix with safety headroom.
+/// Oversized, 16-byte-aligned output buffer for `wxime_candidate_next`,
+/// giving typed access to the verified `RawCandidate` prefix with safety headroom.
 #[repr(C, align(16))]
 struct RawCandidateBuf {
     candidate: RawCandidate,
@@ -129,7 +129,7 @@ struct RawCandidateInfoNode {
     next: *const RawCandidateInfoNode,
 }
 
-/// `CandidateInfoNode` payload when `kind == 9` (`TimeFormat`).
+/// `CandidateInfoNode` payload for `INFO_NODE_TIME_FORMAT`.
 #[repr(C)]
 struct RawTimeFormatInfoNode {
     header: RawCandidateInfoNode,
@@ -138,7 +138,7 @@ struct RawTimeFormatInfoNode {
     _pad: u32,
 }
 
-/// Common header of a `PendingInputEvent` (`type == 5`) linked-list node.
+/// Common header of a `PendingInputEvent` (`EVENT_PENDING_INPUT`) linked-list node.
 #[repr(C)]
 struct RawPendingNodeHeader {
     kind: u32,
@@ -146,7 +146,7 @@ struct RawPendingNodeHeader {
     next: *const RawPendingNodeHeader,
 }
 
-/// `PendingInput` node for `kind == 0` (`SelectedText`) or `1` (`ExactlyMatch`).
+/// `PendingInput` node carrying a text slice (`SelectedText`, `ExactlyMatch`).
 #[repr(C)]
 struct RawPendingTextNode {
     header: RawPendingNodeHeader,
@@ -156,7 +156,7 @@ struct RawPendingTextNode {
     data: *const c_char,
 }
 
-/// `PendingInput` node for `kind == 2 | 4 | 5 | 6` (single raw byte at `+0x18`).
+/// `PendingInput` node carrying a single raw byte (`Deletion`, `Replacement`, `Exchange`, `Separator`).
 #[repr(C)]
 struct RawPendingByteNode {
     header: RawPendingNodeHeader,

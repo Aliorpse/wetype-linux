@@ -12,7 +12,7 @@ use anyhow::Result;
 use super::WetypeEngine;
 use super::common::{leak_c_string, path_to_c_string, to_bounded_c_string};
 
-/// Target platform identifier stored at `InitConfig+0x50` (Windows).
+/// Target platform identifier for Windows (`_wxime_config::platform`).
 const PLATFORM_WINDOWS: u32 = 6;
 
 /// Log severity emitted by the native engine log callback.
@@ -87,7 +87,7 @@ impl RawStr {
     }
 }
 
-/// Binary layout of `_wxime_config` (`InitConfig`, `0xD0` bytes).
+/// Binary layout of `_wxime_config`.
 #[repr(C)]
 #[allow(dead_code)]
 pub(super) struct RawInitConfig {
@@ -95,13 +95,13 @@ pub(super) struct RawInitConfig {
     _reserved0: [u8; 0x10],
     work_dir: *const c_char,
     _reserved1: [u8; 0x20],
-    /// Account UIN (`+0x40` ptr, `+0x48` len). Intentionally left unset:
+    /// Account UIN (`ptr` + `len`). Intentionally left unset:
     /// account identity belongs to `wxime_network_login` / `wxime_reset_user_id`,
     /// and passing a UIN here triggers the engine's device-code generation path
     /// before network-login information exists.
     _reserved_user_id_ptr: *const c_char,
     _reserved_user_id_len: u32,
-    /// Log level (`+0x4C`), read by the logging initializer (distinct from
+    /// Log level, read by the logging initializer (distinct from
     /// `_reserved_user_id`, not trailing padding).
     _reserved_log_level: u32,
     platform: u32,
@@ -165,8 +165,8 @@ pub(super) fn initialize(engine: &WetypeEngine, config: &InitConfig<'_>) -> Resu
         _reserved3: [0; 0x0C],
     };
 
-    // SAFETY: `RawInitConfig` matches `_wxime_config`'s exact `0xD0`-byte
-    // layout (enforced by compile-time assertions), all string pointers are
+    // SAFETY: `RawInitConfig` matches `_wxime_config`'s C ABI layout
+    // (enforced by compile-time assertions), all string pointers are
     // NUL-terminated and `'static`, and `raw_log_callback` matches the C
     // callback ABI.
     unsafe { (engine.initialize)(&mut raw) };

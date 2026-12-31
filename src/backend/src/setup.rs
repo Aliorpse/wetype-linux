@@ -20,7 +20,7 @@ struct CellDictInfo {
 /// Built-in dictionary catalog supporting dynamic Wubi solution switching.
 ///
 /// The three Wubi dictionaries (`swbd86.bin`, `swbd98.bin`, `swbdnc.bin`) share
-/// `type = 524291` in `BuildIn/index.json` and overwrite each other when passed
+/// `WUBI_DICT_TYPE` in `BuildIn/index.json` and overwrite each other when passed
 /// together to `wxime_config_dict`. `DictCatalog` keeps them separated and
 /// re-runs `wxime_config_dict` (followed by cell-dict re-registration) only
 /// when a session requests a different scheme.
@@ -205,7 +205,7 @@ fn register_cell_dicts(engine: &WetypeEngine, cells: &[CellDictInfo]) {
     }
 }
 
-/// Thread-safe engine log sink (`InitConfig+0x00`), invoked from engine worker
+/// Thread-safe engine log sink (`InitConfig::log_callback`), invoked from engine worker
 /// threads. Maps `Fatal`/`Error` to `error!` and demotes lower levels to `debug!`.
 fn log_callback(level: LogLevel, msg: &str) {
     match level {

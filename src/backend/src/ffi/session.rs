@@ -1,4 +1,4 @@
-//! Session lifecycle and `_wxime_session_config` (`0x138` bytes) C ABI wrapper.
+//! Session lifecycle and `_wxime_session_config` C ABI wrapper.
 
 use std::ffi::{CString, c_char, c_void};
 use std::mem::{align_of, offset_of, size_of};
@@ -14,11 +14,11 @@ use super::common::{slice_parts, to_bounded_c_string};
 use super::event::{ListenerContext, SessionEvent, raw_session_listener};
 use super::{SessionId, WetypeEngine};
 
-/// Engine ABI `keyboard_type` discriminants (`SessionConfig+0x04`).
+/// Engine ABI `keyboard_type` discriminants.
 const KEYBOARD_TYPE_FULL_PINYIN: u32 = 0;
 const KEYBOARD_TYPE_WUBI: u32 = 5;
 
-/// Binary layout of `GroupSyncInfo` (`0x28` bytes, embedded at `SessionConfig+0xF8`).
+/// Binary layout of `GroupSyncInfo`, embedded in `_wxime_session_config`.
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[allow(dead_code)]
@@ -44,7 +44,7 @@ impl RawGroupSyncInfo {
     };
 }
 
-/// Binary layout of `_wxime_session_config` (`0x138` bytes).
+/// Binary layout of `_wxime_session_config`.
 #[repr(C)]
 #[allow(dead_code)]
 pub(super) struct RawSessionConfig {
@@ -61,7 +61,7 @@ pub(super) struct RawSessionConfig {
     local_process_input_config: [u8; 7],
     input_flags: [u8; 5],
     _pad2: u8,
-    /// Reserved ABI region (`+0x40..+0xA7`, 104 bytes), always zeroed.
+    /// Reserved ABI region, always zeroed.
     _reserved_040: [u8; 0x68],
     disable_user_dict: u8,
     debug_trace: u8,
@@ -95,7 +95,7 @@ pub(super) struct RawSessionConfig {
     desktop_flag_128: u8,
     _pad5: [u8; 3],
     local_most_likely_filter_override: u32,
-    _reserved_130: [u8; 8],
+    _reserved_130: [u8; 0x10],
 }
 
 const _: () = {
@@ -108,7 +108,7 @@ const _: () = {
     assert!(offset_of!(RawGroupSyncInfo, hot_word_ver) == 0x18);
     assert!(offset_of!(RawGroupSyncInfo, dict_ver) == 0x20);
 
-    assert!(size_of::<RawSessionConfig>() == 0x138);
+    assert!(size_of::<RawSessionConfig>() == 0x140);
     assert!(align_of::<RawSessionConfig>() == 8);
     assert!(offset_of!(RawSessionConfig, with_async_session_wrapper) == 0x00);
     assert!(
@@ -250,9 +250,9 @@ where
         .transpose()?;
     let raw = build_raw_session_config(config, app_name_c.as_ref());
 
-    // SAFETY: `RawSessionConfig` matches `_wxime_session_config`'s exact
-    // `0x138`-byte layout (enforced by compile-time assertions) and
-    // `app_name_c` stays alive for the duration of the call.
+    // SAFETY: `RawSessionConfig` matches `_wxime_session_config`'s C ABI
+    // layout (enforced by compile-time assertions) and `app_name_c` stays
+    // alive for the duration of the call.
     let id = unsafe { (engine.create_session)(&raw) };
     if id == 0 {
         bail!("wxime_create_session returned 0");
@@ -328,7 +328,7 @@ fn build_raw_session_config(cfg: &SessionConfig, app_name_c: Option<&CString>) -
         u8::from(emoji.kaomoji),
         u8::from(emoji.emoji_plus),
         u8::from(emoji.emoji_in_user_dict),
-        u8::from(emoji.ask_ai),
+        0, // ask_ai (online-only)
         u8::from(emoji.symbol_emoji),
     ];
 
@@ -383,7 +383,7 @@ fn build_raw_session_config(cfg: &SessionConfig, app_name_c: Option<&CString>) -
         desktop_flag_128: 1,
         _pad5: [0; 3],
         local_most_likely_filter_override: 0,
-        _reserved_130: [0; 8],
+        _reserved_130: [0; 0x10],
     }
 }
 

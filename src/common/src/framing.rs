@@ -2,7 +2,7 @@
 //!
 //! Wire format:
 //! `[4-byte big-endian u32 length][postcard-encoded payload]`
-//! with maximum payload size [`crate::MAX_FRAME_LEN`] (64 KiB).
+//! with maximum payload size [`crate::MAX_FRAME_LEN`].
 
 use std::io::{self, Read, Write};
 
@@ -17,6 +17,12 @@ use crate::MAX_FRAME_LEN;
 pub struct FrameCodec<S> {
     stream: S,
     buf: Vec<u8>,
+}
+
+impl<S> FrameCodec<S> {
+    pub fn stream(&self) -> &S {
+        &self.stream
+    }
 }
 
 impl<S: Read + Write> FrameCodec<S> {
