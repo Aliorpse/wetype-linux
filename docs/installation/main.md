@@ -5,7 +5,7 @@
 可以通过 AUR 安装：
 
 ```bash
-yay -S wetype-linux-ibus-git
+yay -S wetype-linux-ibus
 ```
 
 安装完成后，复制示例配置到用户目录（可选，未创建时使用内置默认配置）：

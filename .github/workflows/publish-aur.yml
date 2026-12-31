@@ -1,0 +1,94 @@
+name: Publish to AUR
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Git tag to publish (defaults to latest tag)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish-aur:
+    name: Publish to AUR
+    runs-on: ubuntu-latest
+    env:
+      AUR_PKGNAME: wetype-linux-ibus
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure AUR SSH key
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$AUR_SSH_KEY" ]]; then
+            echo "error: secrets.AUR_SSH_KEY is empty" >&2
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$AUR_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/aur"
+          chmod 600 "$HOME/.ssh/aur"
+          ssh-keyscan -t ed25519,rsa aur.archlinux.org >> "$HOME/.ssh/known_hosts"
+
+      - name: Update PKGBUILD, generate .SRCINFO, and push to AUR
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG:-}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="$(git describe --tags --abbrev=0)"
+          fi
+
+          if [[ "$TAG" != v* ]]; then
+            echo "error: tag must start with 'v' (got: ${TAG})" >&2
+            exit 1
+          fi
+          git rev-parse --verify "refs/tags/${TAG}" >/dev/null
+          PKGVER="${TAG#v}"
+
+          GIT_USER_NAME="$(git log -1 --format='%an')"
+          GIT_USER_EMAIL="$(git log -1 --format='%ae')"
+
+          AUR_DIR="$RUNNER_TEMP/aur"
+          rm -rf "$AUR_DIR"
+          git clone "ssh://aur@aur.archlinux.org/${AUR_PKGNAME}.git" "$AUR_DIR"
+
+          cp packaging/aur/PKGBUILD "$AUR_DIR/PKGBUILD"
+          cp "packaging/aur/${AUR_PKGNAME}.install" "$AUR_DIR/${AUR_PKGNAME}.install"
+          sed -i "s/^pkgver=.*/pkgver=${PKGVER}/" "$AUR_DIR/PKGBUILD"
+
+          chmod a+rx "$AUR_DIR"
+          chmod a+r "$AUR_DIR/PKGBUILD" "$AUR_DIR/${AUR_PKGNAME}.install"
+          docker run --rm -u nobody \
+            -e BUILDDIR=/tmp -e PKGDEST=/tmp -e SRCDEST=/tmp \
+            -v "$AUR_DIR:/pkg:ro" -w /pkg archlinux:base \
+            makepkg --printsrcinfo > "$AUR_DIR/.SRCINFO"
+
+          cd "$AUR_DIR"
+          git config user.name "$GIT_USER_NAME"
+          git config user.email "$GIT_USER_EMAIL"
+          git add PKGBUILD "${AUR_PKGNAME}.install" .SRCINFO
+
+          if git diff --cached --quiet; then
+            echo "No changes to push to AUR (${TAG})."
+            exit 0
+          fi
+
+          git commit -m "Update to ${TAG}"
+          git push origin HEAD:master
