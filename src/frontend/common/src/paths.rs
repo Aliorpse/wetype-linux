@@ -6,8 +6,8 @@
 //! - IPC socket: `$WETYPE_SOCKET` > `$XDG_RUNTIME_DIR/wetype-linux/wetype.sock`
 //! - Wine prefix: `$WETYPE_WINEPREFIX` > `$XDG_DATA_HOME/wetype-linux/wine`
 //! - WeType engine: `$WETYPE_ENGINE_DIR` > `$XDG_DATA_HOME/wetype-linux/engine`
-//!   > `/usr/share/wetype-linux/engine` > `/usr/lib/wetype-linux/engine`
-//!   > dev fallbacks (`<exe_dir>/engine`, `bin/engine`)
+//!   > `<prefix>/share/wetype-linux/engine` > `/usr/share/wetype-linux/engine`
+//!   > `/usr/lib/wetype-linux/engine` > dev fallbacks (`<exe_dir>/engine`, `bin/engine`)
 //! - Backend exe: `$WETYPE_BACKEND_EXE` > `<exe_dir>/wetype-backend.exe`
 //!   > `$XDG_DATA_HOME/wetype-linux/wetype-backend.exe`
 //!   > `/usr/lib/wetype-linux/wetype-backend.exe`
@@ -127,11 +127,14 @@ fn resolve_engine_dir(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBuf
         );
     }
 
-    let mut candidates = vec![
-        app_data.join("engine"),
+    let mut candidates = vec![app_data.join("engine")];
+    if let Some(prefix) = exe_dir.and_then(Path::parent).and_then(Path::parent) {
+        candidates.push(prefix.join("share").join(APP_DIR).join("engine"));
+    }
+    candidates.extend([
         PathBuf::from("/usr/share").join(APP_DIR).join("engine"),
         PathBuf::from("/usr/lib").join(APP_DIR).join("engine"),
-    ];
+    ]);
     if let Some(dir) = exe_dir {
         candidates.push(dir.join("engine"));
         if let Some(repo_root) = dir.parent().and_then(Path::parent) {

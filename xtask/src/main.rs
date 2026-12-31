@@ -37,6 +37,11 @@ struct WetypeLock {
 }
 
 #[derive(Deserialize)]
+struct DictIndexEntry {
+    name: String,
+}
+
+#[derive(Deserialize)]
 struct InjectData {
     #[serde(rename = "appInfo")]
     app_info: AppInfo,
@@ -111,7 +116,7 @@ fn main() -> Result<()> {
 fn print_usage() {
     eprintln!(
         "Usage:\n  \
-         cargo install-wetype [dest-dir]\n  \
+         cargo install-wetype [--force] [dest-dir]\n  \
          cargo update-wetype"
     );
 }
@@ -127,16 +132,41 @@ fn default_engine_dir(root: &Path) -> PathBuf {
     root.join("bin").join("engine")
 }
 
-fn cmd_install_wetype(root: &Path, mut args: impl Iterator<Item = String>) -> Result<()> {
-    let dest = match args.next() {
-        Some(dir) => PathBuf::from(dir),
-        None => default_engine_dir(root),
-    };
-    if let Some(extra) = args.next() {
-        bail!("unexpected argument `{extra}`");
+fn cmd_install_wetype(root: &Path, args: impl Iterator<Item = String>) -> Result<()> {
+    let mut force = false;
+    let mut dest = None;
+    for arg in args {
+        match arg.as_str() {
+            "--force" | "-f" => force = true,
+            _ if arg.starts_with('-') => bail!("unknown option `{arg}`"),
+            _ if dest.is_none() => dest = Some(PathBuf::from(arg)),
+            _ => bail!("unexpected argument `{arg}`"),
+        }
     }
+    let dest = dest.unwrap_or_else(|| default_engine_dir(root));
 
     let lock = read_lock(&root.join("wetype.lock"))?;
+    if !force {
+        if is_matching_engine(&dest, &lock.engine_sha256) {
+            println!(
+                "WeType {} engine is already up to date in {}",
+                lock.version,
+                dest.display()
+            );
+            return Ok(());
+        }
+        if let Some(existing) = find_reusable_engine(&dest, &lock.engine_sha256) {
+            install_engine_files(&existing, &dest)?;
+            println!(
+                "Reused WeType {} engine from {} -> {}",
+                lock.version,
+                existing.display(),
+                dest.display()
+            );
+            return Ok(());
+        }
+    }
+
     let tmp = TempDir::new("wetype-install")?;
     let installer = tmp.path().join(format!("WeTypeSetup_{}.exe", lock.version));
 
@@ -472,6 +502,59 @@ fn linux_path_to_wine(path: &Path) -> Result<String> {
         .to_str()
         .with_context(|| format!("path is not valid UTF-8: {}", abs.display()))?;
     Ok(format!("Z:{}", s.replace('/', "\\")))
+}
+
+fn is_matching_engine(dir: &Path, expected_engine_sha: &str) -> bool {
+    if !ENGINE_DLLS.iter().all(|dll| dir.join(dll).is_file()) {
+        return false;
+    }
+
+    let buildin = dir.join("BuildIn");
+    let Ok(index_text) = fs::read_to_string(buildin.join("index.json")) else {
+        return false;
+    };
+    let Ok(entries) = serde_json::from_str::<Vec<DictIndexEntry>>(&index_text) else {
+        return false;
+    };
+    if entries.is_empty() || !entries.iter().all(|e| buildin.join(&e.name).is_file()) {
+        return false;
+    }
+
+    sha256_file(&dir.join("libwxhld.dll"))
+        .is_ok_and(|sha| sha.eq_ignore_ascii_case(expected_engine_sha))
+}
+
+fn find_reusable_engine(dest: &Path, expected_engine_sha: &str) -> Option<PathBuf> {
+    let dest_canon = fs::canonicalize(dest).ok();
+    let mut candidates = Vec::new();
+    if let Some(dir) = env::var_os("WETYPE_ENGINE_DIR").filter(|v| !v.is_empty()) {
+        candidates.push(PathBuf::from(dir));
+    }
+    if let Some(data_home) = env::var_os("XDG_DATA_HOME")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            env::var_os("HOME")
+                .filter(|v| !v.is_empty())
+                .map(|h| PathBuf::from(h).join(".local/share"))
+        })
+    {
+        candidates.push(data_home.join("wetype-linux/engine"));
+    }
+    candidates.extend([
+        PathBuf::from("/usr/local/share/wetype-linux/engine"),
+        PathBuf::from("/usr/share/wetype-linux/engine"),
+        PathBuf::from("/usr/lib/wetype-linux/engine"),
+    ]);
+
+    candidates.into_iter().find(|dir| {
+        if let (Some(dc), Ok(cc)) = (&dest_canon, fs::canonicalize(dir))
+            && *dc == cc
+        {
+            return false;
+        }
+        is_matching_engine(dir, expected_engine_sha)
+    })
 }
 
 fn sha256_file(path: &Path) -> Result<String> {
