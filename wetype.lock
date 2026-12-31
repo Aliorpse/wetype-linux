@@ -1,6 +1,6 @@
 {
-  "version": "3.0.4.16",
-  "url": "https://download.z.weixin.qq.com/app/win/WeTypeSetup_3.0.4.16_3.exe",
-  "installer_sha256": "870b31b382f2e933436bf1ee669a355628ae406aff581c8019e85737b9aad4d9",
-  "engine_sha256": "ad29191bd621912464d3c34efebf6c2feaefab4fd93c9b87448a536aa44d9e41"
+  "version": "3.0.5.25",
+  "url": "https://download.z.weixin.qq.com/app/win/WeTypeSetup_3.0.5.25_3.exe",
+  "installer_sha256": "24758bc3ca23aac3a450347f25b69f6fa6ccf4815c8b413b83b563911ccab829",
+  "engine_sha256": "12287f92b0e3aa0fed19e29467ce06dac554b6f2e8daef0afd7d83b0143de20f"
 }
