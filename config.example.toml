@@ -1,0 +1,87 @@
+# wetype-linux 示例配置文件。
+# 请复制到 ~/.config/wetype-linux/config.toml（或 $XDG_CONFIG_HOME/wetype-linux/config.toml）。
+# 修改后会自动热重载，无需重启输入法。
+
+[frontend]
+# 每页显示的候选词数量（1..=9）
+page_size = 5
+# 候选框排列方向："horizontal"（横排）| "vertical"（竖排）| "system"（跟随系统）
+orientation = "horizontal"
+# 预编辑（preedit）显示位置：
+# "inline"（原输入框内显示原始字母）| "panel"（仅输入法面板内显示原始字母）
+# "both"（输入法面板内显示原始字母，原输入框内显示当前指向的候选词）
+preedit_mode = "inline"
+# 启动时是否默认进入英文（ASCII）模式
+default_ascii = false
+# 单击切换中英文的修饰键：
+# "shift" | "shift_left" | "shift_right" | "ctrl" | "ctrl_left" | "ctrl_right" | "none"
+toggle_key = "shift"
+# 切换到英文模式时，是否将未上屏的原始编码直接上屏（false 则清空）
+toggle_commit_raw = true
+# 中文模式下是否将 ASCII 标点转换为全角中文标点（可用 Ctrl+. 临时切换）
+full_width_punctuation = true
+# 除 ↑/↓、`-`/`=` 和 PageUp/PageDown 外，是否允许使用 `,` 和 `.` 翻页
+comma_period_paging = true
+
+[engine]
+# 输入法方案："pinyin"（全拼）| "double_pin"（双拼）| "wubi"（五笔）
+input_method = "pinyin"
+# 双拼方案（仅在 input_method = "double_pin" 时生效）：
+# "sogou"（搜狗）| "microsoft"（微软）| "xiaohe"（小鹤）| "pinyin_jiajia"（拼音加加）
+# "ziranma"（自然码）| "ziguang"（紫光）| "smart_abc"（智能 ABC）
+double_pin_solution = "sogou"
+# 是否输出繁体中文
+traditional = false
+# 是否禁用用户词库的学习与检索
+disable_user_dict = false
+# 是否启用日期/时间英文别名候选项
+calendar_en_alias = false
+
+[engine.wubi]
+# 五笔方案："wubi86"（86 版）| "wubi98"（98 版）| "new_century"（新世纪）
+solution = "wubi86"
+# 是否允许五笔与拼音混输
+enable_pinyin = false
+# 四码唯一候选时自动上屏
+emit_unique = false
+# 四码已有候选时，输入第五码自动顶屏（提交首选）
+emit_next_rune = false
+
+# 拼音智能纠错
+[engine.smart_correction]
+shift_key = true
+exchange = true
+keyboard_neighbour = true
+insert_at_middle = true
+skip = true
+
+# 模糊音
+[engine.fuzzy_pinyin]
+nl = false
+rl = false
+hf = false
+gk = false
+an_ang = false
+ian_iang = false
+uan_uang = false
+c_ch = false
+s_sh = false
+z_zh = false
+hui_fei = false
+en_eng = true
+in_ing = true
+on_ong = true
+huang_wang = false
+un_ong = false
+un_iong = false
+an_ai = false
+eng_ong = false
+
+# 本地表情与颜文字候选
+[engine.emoji]
+wechat_emoji = false
+normal_emoji = false
+kaomoji = false
+emoji_plus = false
+emoji_in_user_dict = false
+symbol_emoji = false

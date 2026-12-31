@@ -2,8 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum DoublePinSolution {
+    #[default]
     Sogou,
     Microsoft,
     Xiaohe,
@@ -14,13 +16,15 @@ pub enum DoublePinSolution {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TraditionalMode {
     #[default]
     Simplified,
     Traditional,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SmartCorrection {
     pub shift_key: bool,
     pub exchange: bool,
@@ -29,7 +33,20 @@ pub struct SmartCorrection {
     pub skip: bool,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+impl Default for SmartCorrection {
+    fn default() -> Self {
+        Self {
+            shift_key: true,
+            exchange: true,
+            keyboard_neighbour: true,
+            insert_at_middle: true,
+            skip: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct FuzzyPinyin {
     pub nl: bool,
     pub rl: bool,
@@ -52,18 +69,45 @@ pub struct FuzzyPinyin {
     pub eng_ong: bool,
 }
 
+impl Default for FuzzyPinyin {
+    fn default() -> Self {
+        Self {
+            nl: false,
+            rl: false,
+            hf: false,
+            gk: false,
+            an_ang: false,
+            ian_iang: false,
+            uan_uang: false,
+            c_ch: false,
+            s_sh: false,
+            z_zh: false,
+            hui_fei: false,
+            en_eng: true,
+            in_ing: true,
+            on_ong: true,
+            huang_wang: false,
+            un_ong: false,
+            un_iong: false,
+            an_ai: false,
+            eng_ong: false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct LocalEmojiConfig {
     pub wechat_emoji: bool,
     pub normal_emoji: bool,
     pub kaomoji: bool,
     pub emoji_plus: bool,
     pub emoji_in_user_dict: bool,
-    pub ask_ai: bool,
     pub symbol_emoji: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum WubiSolution {
     #[default]
     Wubi86,
@@ -72,6 +116,7 @@ pub enum WubiSolution {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct WubiConfig {
     pub solution: WubiSolution,
     /// Allow mixed pinyin input alongside Wubi codes.
@@ -83,12 +128,14 @@ pub struct WubiConfig {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct PinyinConfig {
     pub smart_correction: SmartCorrection,
     pub fuzzy_pinyin: FuzzyPinyin,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct DoublePinConfig {
     pub solution: DoublePinSolution,
     pub smart_correction: SmartCorrection,

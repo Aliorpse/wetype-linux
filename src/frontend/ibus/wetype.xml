@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+    <name>org.freedesktop.IBus.WeType</name>
+    <description>WeType Input Method Component</description>
+    <exec>/usr/lib/wetype-linux/ibus-engine-wetype --ibus</exec>
+    <version>0.1.0</version>
+    <author>wetype-linux</author>
+    <license>MIT</license>
+    <homepage>https://github.com/Aliorpse/wetype-linux</homepage>
+    <textdomain>wetype-linux</textdomain>
+    <engines>
+        <engine>
+            <name>wetype</name>
+            <language>zh_CN</language>
+            <license>MIT</license>
+            <author>wetype-linux</author>
+            <layout>default</layout>
+            <longname>WeType</longname>
+            <description>WeType Chinese Input Method</description>
+            <rank>0</rank>
+            <symbol>微</symbol>
+            <icon_prop_key>InputMode</icon_prop_key>
+        </engine>
+    </engines>
+</component>

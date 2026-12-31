@@ -1,6 +1,6 @@
 # wetype-linux
 
-Linux x86-64 微信输入法兼容层，其 Windows 引擎通过 Wine 加载。
+轻量级 Linux x86-64 微信输入法兼容层，其 Windows 引擎通过 Wine 加载。
 
 ## 安装
 
