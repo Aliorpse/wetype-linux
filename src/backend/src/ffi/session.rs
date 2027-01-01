@@ -6,8 +6,7 @@ use std::ptr;
 
 use anyhow::{Result, bail};
 use wetype_common::{
-    DoublePinSolution, FuzzyPinyin, InputMethod, SessionConfig, SmartCorrection, TraditionalMode,
-    WubiSolution,
+    DoublePinSolution, FuzzyPinyin, InputMethod, SessionConfig, SmartCorrection, WubiSolution,
 };
 
 use super::common::{slice_parts, to_bounded_c_string};
@@ -277,11 +276,6 @@ where
 }
 
 fn build_raw_session_config(cfg: &SessionConfig, app_name_c: Option<&CString>) -> RawSessionConfig {
-    let simplified_to_traditional = match cfg.traditional {
-        TraditionalMode::Simplified => 0,
-        TraditionalMode::Traditional => 1,
-    };
-
     let (keyboard_type, double_pin_solution, smart_correction, fuzzy_pinyin, wubi_config) =
         match &cfg.input_method {
             InputMethod::Pinyin(pinyin) => {
@@ -363,7 +357,7 @@ fn build_raw_session_config(cfg: &SessionConfig, app_name_c: Option<&CString>) -
         is_wifi: 0,
         _pad3: [0; 3],
         return_key_type: 0,
-        simplified_to_traditional,
+        simplified_to_traditional: u32::from(cfg.traditional),
         _pad4: [0; 4],
         app_name: app_name_ptr,
         enable_tags: ptr::null(),

@@ -7,7 +7,7 @@ pub mod protocol;
 
 pub use self::config::{
     DoublePinConfig, DoublePinSolution, FuzzyPinyin, InputMethod, LocalEmojiConfig, PinyinConfig,
-    SessionConfig, SmartCorrection, TraditionalMode, WubiConfig, WubiSolution,
+    SessionConfig, SmartCorrection, WubiConfig, WubiSolution,
 };
 pub use self::framing::FrameCodec;
 pub use self::protocol::{

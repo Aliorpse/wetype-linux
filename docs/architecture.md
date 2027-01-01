@@ -123,8 +123,8 @@ flowchart LR
 | 用户词库 (`work_dir`) | `$WETYPE_WORK_DIR` → `$XDG_DATA_HOME/wetype-linux/data` |
 | Wine prefix | `$WETYPE_WINEPREFIX` → `$XDG_DATA_HOME/wetype-linux/wine` |
 | IPC Socket | `$WETYPE_SOCKET` → `$XDG_RUNTIME_DIR/wetype-linux/wetype.sock` → `/tmp/wetype-linux-<uid>/wetype.sock` |
-| 微信引擎目录 | `$WETYPE_ENGINE_DIR` → `$XDG_DATA_HOME/wetype-linux/engine` → `<prefix>/share/wetype-linux/engine` → `/usr/share/wetype-linux/engine` → `/usr/lib/wetype-linux/engine` → `<exe_dir>/engine` → `bin/engine` |
-| 后端可执行文件 | `$WETYPE_BACKEND_EXE` → `<exe_dir>/wetype-backend.exe` → `$XDG_DATA_HOME/wetype-linux/wetype-backend.exe` → `/usr/lib/wetype-linux/wetype-backend.exe` → `/usr/libexec/wetype-linux/wetype-backend.exe` → `target/x86_64-pc-windows-gnu/<同profile>/wetype-backend.exe` |
+| 微信引擎目录 | `$WETYPE_ENGINE_DIR` → 开发目录（`<exe_dir>/engine` → `<repo>/bin/engine`）→ `$XDG_DATA_HOME/wetype-linux/engine` → `<prefix>/share/wetype-linux/engine` → `/usr/share/wetype-linux/engine` → `/usr/lib/wetype-linux/engine` → `<cwd>/bin/engine` |
+| 后端可执行文件 | `$WETYPE_BACKEND_EXE` → `<exe_dir>/wetype-backend.exe` → 开发目录（`target/x86_64-pc-windows-gnu/<同profile>/wetype-backend.exe`）→ `$XDG_DATA_HOME/wetype-linux/wetype-backend.exe` → `/usr/lib/wetype-linux/wetype-backend.exe` → `/usr/libexec/wetype-linux/wetype-backend.exe` → `<cwd>/target/x86_64-pc-windows-gnu/...` |
 | Wine 命令 | `$WETYPE_WINE` → `wine` |
 
 后端接收的 `WETYPE_ENGINE_DIR`、`WETYPE_WORK_DIR`、`WETYPE_SOCKET` 均由 `linux_path_to_wine()` 规范化为 Wine 的 `Z:\...` 路径。

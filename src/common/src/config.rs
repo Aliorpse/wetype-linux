@@ -15,14 +15,6 @@ pub enum DoublePinSolution {
     SmartAbc,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum TraditionalMode {
-    #[default]
-    Simplified,
-    Traditional,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SmartCorrection {
@@ -159,7 +151,7 @@ impl Default for InputMethod {
 pub struct SessionConfig {
     pub emoji: LocalEmojiConfig,
     pub disable_user_dict: bool,
-    pub traditional: TraditionalMode,
+    pub traditional: bool,
     pub calendar_en_alias: bool,
     pub app_name: String,
     pub input_method: InputMethod,

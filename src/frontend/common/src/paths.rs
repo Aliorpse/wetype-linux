@@ -5,14 +5,15 @@
 //! - User data: `$WETYPE_WORK_DIR` > `$XDG_DATA_HOME/wetype-linux/data`
 //! - IPC socket: `$WETYPE_SOCKET` > `$XDG_RUNTIME_DIR/wetype-linux/wetype.sock`
 //! - Wine prefix: `$WETYPE_WINEPREFIX` > `$XDG_DATA_HOME/wetype-linux/wine`
-//! - WeType engine: `$WETYPE_ENGINE_DIR` > `$XDG_DATA_HOME/wetype-linux/engine`
-//!   > `<prefix>/share/wetype-linux/engine` > `/usr/share/wetype-linux/engine`
-//!   > `/usr/lib/wetype-linux/engine` > dev fallbacks (`<exe_dir>/engine`, `bin/engine`)
+//! - WeType engine: `$WETYPE_ENGINE_DIR` > dev workspace (`<exe_dir>/engine`, `<repo>/bin/engine`)
+//!   > `$XDG_DATA_HOME/wetype-linux/engine` > `<prefix>/share/wetype-linux/engine`
+//!   > `/usr/share/wetype-linux/engine` > `/usr/lib/wetype-linux/engine` > `<cwd>/bin/engine`
 //! - Backend exe: `$WETYPE_BACKEND_EXE` > `<exe_dir>/wetype-backend.exe`
+//!   > dev workspace (`<target>/x86_64-pc-windows-gnu/.../wetype-backend.exe`)
 //!   > `$XDG_DATA_HOME/wetype-linux/wetype-backend.exe`
 //!   > `/usr/lib/wetype-linux/wetype-backend.exe`
 //!   > `/usr/libexec/wetype-linux/wetype-backend.exe`
-//!   > dev fallbacks (`target/x86_64-pc-windows-gnu/.../wetype-backend.exe`)
+//!   > `<cwd>/target/x86_64-pc-windows-gnu/.../wetype-backend.exe`
 
 use std::env;
 use std::fs;
@@ -115,6 +116,26 @@ fn env_path(var: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+/// If `exe_dir` is a Cargo build output directory (`<target>/<profile>` or
+/// `<target>/<triple>/<profile>`), return `(target_dir, profile)`.
+fn cargo_dev_layout(exe_dir: &Path) -> Option<(&Path, &str)> {
+    let profile = exe_dir.file_name()?.to_str()?;
+    if !matches!(profile, "debug" | "release") {
+        return None;
+    }
+    let parent = exe_dir.parent()?;
+    let target_dir = if parent.file_name().is_some_and(|n| n == "target") {
+        parent
+    } else if let Some(grand) = parent.parent()
+        && grand.file_name().is_some_and(|n| n == "target")
+    {
+        grand
+    } else {
+        parent
+    };
+    Some((target_dir, profile))
+}
+
 fn resolve_engine_dir(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBuf> {
     let has_dll = |dir: &Path| dir.join(ENGINE_DLL).is_file();
     if let Some(dir) = env_path("WETYPE_ENGINE_DIR") {
@@ -127,7 +148,16 @@ fn resolve_engine_dir(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBuf
         );
     }
 
-    let mut candidates = vec![app_data.join("engine")];
+    let mut candidates = Vec::new();
+    if let Some(dir) = exe_dir {
+        candidates.push(dir.join("engine"));
+        if let Some((target_dir, _)) = cargo_dev_layout(dir)
+            && let Some(repo_root) = target_dir.parent()
+        {
+            candidates.push(repo_root.join("bin/engine"));
+        }
+    }
+    candidates.push(app_data.join("engine"));
     if let Some(prefix) = exe_dir.and_then(Path::parent).and_then(Path::parent) {
         candidates.push(prefix.join("share").join(APP_DIR).join("engine"));
     }
@@ -135,12 +165,6 @@ fn resolve_engine_dir(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBuf
         PathBuf::from("/usr/share").join(APP_DIR).join("engine"),
         PathBuf::from("/usr/lib").join(APP_DIR).join("engine"),
     ]);
-    if let Some(dir) = exe_dir {
-        candidates.push(dir.join("engine"));
-        if let Some(repo_root) = dir.parent().and_then(Path::parent) {
-            candidates.push(repo_root.join("bin/engine"));
-        }
-    }
     if let Ok(cwd) = env::current_dir() {
         candidates.push(cwd.join("bin/engine"));
     }
@@ -163,6 +187,15 @@ fn resolve_backend_exe(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBu
     let mut candidates = Vec::new();
     if let Some(dir) = exe_dir {
         candidates.push(dir.join(BACKEND_EXE));
+        if let Some((target_dir, profile)) = cargo_dev_layout(dir) {
+            let other = if profile == "release" {
+                "debug"
+            } else {
+                "release"
+            };
+            candidates.push(target_dir.join(WIN_TARGET).join(profile).join(BACKEND_EXE));
+            candidates.push(target_dir.join(WIN_TARGET).join(other).join(BACKEND_EXE));
+        }
     }
     candidates.extend([
         app_data.join(BACKEND_EXE),
@@ -171,21 +204,6 @@ fn resolve_backend_exe(app_data: &Path, exe_dir: Option<&Path>) -> Result<PathBu
             .join(APP_DIR)
             .join(BACKEND_EXE),
     ]);
-
-    // Dev fallback: match the current cargo profile first (`target/debug/...` ->
-    // `target/x86_64-pc-windows-gnu/debug/wetype-backend.exe`), then the other.
-    if let Some(dir) = exe_dir
-        && let Some(profile) = dir.file_name().and_then(|s| s.to_str())
-        && let Some(target_dir) = dir.parent()
-    {
-        let other = if profile == "release" {
-            "debug"
-        } else {
-            "release"
-        };
-        candidates.push(target_dir.join(WIN_TARGET).join(profile).join(BACKEND_EXE));
-        candidates.push(target_dir.join(WIN_TARGET).join(other).join(BACKEND_EXE));
-    }
     if let Ok(cwd) = env::current_dir() {
         let target_win = cwd.join("target").join(WIN_TARGET);
         candidates.push(target_win.join("release").join(BACKEND_EXE));

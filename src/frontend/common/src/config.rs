@@ -7,7 +7,7 @@ use std::time::{Duration, Instant, SystemTime};
 use serde::{Deserialize, Serialize};
 use wetype_common::{
     DoublePinConfig, DoublePinSolution, FuzzyPinyin, InputMethod, LocalEmojiConfig, PinyinConfig,
-    SessionConfig, SmartCorrection, TraditionalMode, WubiConfig,
+    SessionConfig, SmartCorrection, WubiConfig,
 };
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,11 +130,7 @@ impl FrontendConfig {
         SessionConfig {
             emoji: self.engine.emoji,
             disable_user_dict: self.engine.disable_user_dict,
-            traditional: if traditional {
-                TraditionalMode::Traditional
-            } else {
-                TraditionalMode::Simplified
-            },
+            traditional,
             calendar_en_alias: self.engine.calendar_en_alias,
             app_name,
             input_method,
