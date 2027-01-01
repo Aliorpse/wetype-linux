@@ -43,7 +43,7 @@ flowchart LR
 | `src/frontend/common` (`wetype-frontend-common`) | `x86_64-unknown-linux-gnu` | 跨框架公共核心：`InputController` 状态机、`BackendRuntime` 进程监管与 IPC 客户端、`config.toml` 热重载、路径解析、中英文标点状态机 |
 | `src/frontend/ibus` (`wetype-frontend-ibus`) | `x86_64-unknown-linux-gnu` | 极薄的 IBus 前端：纯 Rust 直接 `extern "C"` 绑定 `libibus-1.0`，仅负责事件转换与 UI 渲染 |
 | `src/frontend/fcitx5` | 预留 | 占位目录（`.gitkeep`），未来同样作为 `frontend/common` 的薄适配层实现 |
-| `xtask` | Linux | 维护 CLI：`cargo install-wetype`（安装与 SHA256 复用）、`cargo update-wetype`（拉取新版并做 Wine 启动验证） |
+| `xtask` | Linux | 工作区与引擎维护 CLI：`cargo xtask lint` / `test`（统一调度双端检查与测试）、`install-wetype`（安装与 SHA256 复用）、`update-wetype`（拉取新版并做 Wine 启动验证） |
 
 ## 3. IPC 协议与进程生命周期
 

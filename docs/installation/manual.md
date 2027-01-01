@@ -22,10 +22,10 @@
 git clone https://github.com/Aliorpse/wetype-linux.git
 cd wetype-linux
 
-cargo install-wetype
+cargo xtask install-wetype
 
-cargo build-backend --locked
-cargo build --locked --release -p wetype-frontend-ibus
+cargo build-backend --release --locked
+cargo build-ibus --release --locked
 
 sudo ./scripts/install.sh
 ```

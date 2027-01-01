@@ -75,9 +75,9 @@ do
     if [[ ! -f "$required" ]]; then
         echo "error: missing required artifact: $required" >&2
         echo "hint: build as a normal user first:" >&2
-        echo "      cargo install-wetype" >&2
-        echo "      cargo build-backend --locked" >&2
-        echo "      cargo build --locked --release -p wetype-frontend-ibus" >&2
+        echo "      cargo xtask install-wetype" >&2
+        echo "      cargo build-backend --release --locked" >&2
+        echo "      cargo build-ibus --release --locked" >&2
         exit 1
     fi
 done

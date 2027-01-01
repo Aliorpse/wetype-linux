@@ -8,8 +8,11 @@ WINEDEBUG = { value = "-all" }
 EGL_LOG_LEVEL = { value = "fatal" }
 
 [alias]
-build-backend = "build -p wetype-backend --release --target x86_64-pc-windows-gnu"
-run-backend = "run -p wetype-backend --release --target x86_64-pc-windows-gnu"
-test-backend = "test -p wetype-backend --target x86_64-pc-windows-gnu"
-install-wetype = "run -p xtask -- install-wetype"
-update-wetype = "run -p xtask -- update-wetype"
+# Build & run
+build-backend = "build -p wetype-backend --target x86_64-pc-windows-gnu"
+run-backend = "run -p wetype-backend --target x86_64-pc-windows-gnu"
+build-ibus = "build -p wetype-frontend-ibus"
+run-ibus = "run -p wetype-frontend-ibus"
+
+# Workspace & engine maintenance CLI
+xtask = "run -p xtask --"

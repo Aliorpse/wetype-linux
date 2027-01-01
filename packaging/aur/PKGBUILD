@@ -21,9 +21,9 @@ build() {
     unset RUSTUP_TOOLCHAIN
     export CARGO_TARGET_DIR="$srcdir/$_pkgname/target"
 
-    cargo install-wetype
-    cargo build-backend --locked
-    cargo build --locked --release -p wetype-frontend-ibus
+    cargo xtask install-wetype
+    cargo build-backend --release --locked
+    cargo build-ibus --release --locked
 }
 
 package() {

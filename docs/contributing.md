@@ -9,26 +9,27 @@
 安装锁定的微信输入法引擎到 `bin/engine/`：
 
 ```bash
-cargo install-wetype
+cargo xtask install-wetype
 ```
 
-> `cargo install-wetype` 会依据 `wetype.lock` 的 `engine_sha256` 校验并复用本机已有的同版本引擎（含 `bin/engine` 与系统目录）；如需强制重新下载可加 `--force`。
+> `cargo xtask install-wetype` 会依据 `wetype.lock` 的 `engine_sha256` 校验并复用本机已有的同版本引擎（含 `bin/engine` 与系统目录）；如需强制重新下载可加 `--force`。
 
 ## 2. 常用命令
 
+仓库在 `.cargo/config.toml` 中定义了常用别名（`build-*` / `run-*` 默认构建 debug，需要 release 时附加 `--release`）：
+
 ```bash
 # 编译后端（Windows GNU）与 IBus 前端（Linux）
-cargo build -p wetype-backend --target x86_64-pc-windows-gnu
-cargo build -p wetype-frontend-ibus
-
-# Release 构建（后端有快捷别名）
 cargo build-backend
-cargo build --release -p wetype-frontend-ibus
+cargo build-ibus
 
-# 格式与 Lint 检查（提交前请确保双端零警告）
-cargo fmt --check
-cargo clippy -p wetype-common -p wetype-frontend-common -p wetype-frontend-ibus -p xtask --all-targets -- -D warnings
-cargo clippy -p wetype-backend --target x86_64-pc-windows-gnu --all-targets -- -D warnings
+# Release 构建
+cargo build-backend --release
+cargo build-ibus --release
+
+# 全仓库双端格式化 + Clippy、测试（由 xtask 统一调度 Linux 与 Windows 后端）
+cargo xtask lint
+cargo xtask test
 ```
 
 ## 3. 测试
@@ -51,7 +52,7 @@ ibus engine wetype
 执行以下命令拉取官网最新版微信输入法、提取引擎并在 Wine 下运行端到端初始化校验（通过后自动更新 `bin/engine/` 与 `wetype.lock`）：
 
 ```bash
-cargo update-wetype
+cargo xtask update-wetype
 ```
 
 ## 5. 工程与代码约定
