@@ -10,7 +10,7 @@ url='https://github.com/Aliorpse/wetype-linux'
 license=('MIT')
 depends=('ibus' 'wine')
 makedepends=('7zip' 'curl' 'git' 'mingw-w64-gcc' 'pkgconf' 'rustup')
-conflicts=('wetype-linux-ibus-git' 'wetype-linux-fcitx5')
+conflicts=('wetype-linux-fcitx5')
 options=('!lto' '!debug')
 install="${pkgname}.install"
 source=("${_pkgname}::git+${url}.git#tag=v${pkgver}")

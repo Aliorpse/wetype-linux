@@ -12,8 +12,6 @@
 cargo xtask install-wetype
 ```
 
-> `cargo xtask install-wetype` 会依据 `wetype.lock` 的哈希校验并复用本机已有的同版本引擎；如需强制重新下载可加 `--force`。
-
 ## 2. 常用命令
 
 ```bash
@@ -53,11 +51,11 @@ ibus engine wetype
 - **纯 Rust、无元构建系统**：不引入元构建系统。若未来实现其他语言框架前端且确需胶水代码，应保持尽量简短并通过 `build.rs` 调用编译器完成构建。
 - **实用主义与简洁优先**：避免为了形式抽象引入冗余镜像类型或过度封装；`unsafe` 代码块必须附带简明准确的 `// SAFETY:` 说明。
 
-## 6. 打包与发布
+## 5. 打包与发布
 
 - 通用安装/卸载脚本位于 [scripts/install.sh](../scripts/install.sh) 与 [scripts/uninstall.sh](../scripts/uninstall.sh)，仅负责安装/移除已构建产物，通过 `DESTDIR`、`PREFIX`、`IBUS_COMPONENT_DIR` 供各发行版打包脚本复用。
 
-## 7. 提交标准
+## 6. 提交标准
 
 - 请使用 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) 格式写 PR 标题。
 - PR 所包含的修改应当尽可能独立。不要将多个无关更改放进一个 PR。
