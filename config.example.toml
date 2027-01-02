@@ -49,10 +49,15 @@ emit_next_rune = false
 
 # 拼音智能纠错
 [engine.smart_correction]
+# 全键盘键位偏移纠错
 shift_key = true
+# 相邻字母输反纠错
 exchange = true
+# 键盘相邻按键误触纠错
 keyboard_neighbour = true
+# 音节中间漏按字母纠错
 insert_at_middle = true
+# 多按字母纠错
 skip = true
 
 # 模糊音
@@ -79,9 +84,15 @@ eng_ong = false
 
 # 本地表情与颜文字候选
 [engine.emoji]
+# 微信内置表情占位符（如 [微笑]、[捂脸]，建议关闭）
 wechat_emoji = false
-normal_emoji = false
+# 标准 Unicode Emoji 候选
+normal_emoji = true
+# 颜文字候选
 kaomoji = false
+# 扩展表情候选（放行引擎词库中带扩展标记的表情条目）
 emoji_plus = false
-emoji_in_user_dict = false
-symbol_emoji = false
+# 允许从用户词库召回曾经用过的 Emoji（需同时开启 normal_emoji 且未启用 disable_user_dict）
+emoji_in_user_dict = true
+# 特殊文字符号候选（如输入 wujiaoxing、jiantou 推荐 ★、→ 等符号）
+symbol_emoji = true

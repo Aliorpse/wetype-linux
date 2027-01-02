@@ -87,7 +87,7 @@ impl Default for FuzzyPinyin {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct LocalEmojiConfig {
     pub wechat_emoji: bool,
@@ -96,6 +96,19 @@ pub struct LocalEmojiConfig {
     pub emoji_plus: bool,
     pub emoji_in_user_dict: bool,
     pub symbol_emoji: bool,
+}
+
+impl Default for LocalEmojiConfig {
+    fn default() -> Self {
+        Self {
+            wechat_emoji: false,
+            normal_emoji: true,
+            kaomoji: false,
+            emoji_plus: false,
+            emoji_in_user_dict: true,
+            symbol_emoji: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
